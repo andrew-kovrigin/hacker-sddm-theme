@@ -1,5 +1,7 @@
 # Command Core — тема входа SDDM + сплеш KSplash
 
+**Русский** | [English](README.en.md)
+
 Живая Matrix-сцена 1-в-1 с валпапером рабочего стола
 (`org.local.hackermatrix`, `~/.local/share/plasma/wallpapers/org.local.hackermatrix/contents/ui/main.qml`)
 на экране входа SDDM и на сплеше Plasma: тот же нативный QML Canvas-движок
@@ -15,6 +17,18 @@
 Тема ставится в `/usr/share/sddm/themes/hacker-matrix` (`Current=hacker-matrix`
 в `/etc/sddm.conf`); сплеш — в локальный пакет KSplash `org.local.hackermatrix`
 (`Engine=KSplashQML`, `Theme=org.local.hackermatrix` в `~/.config/ksplashrc`).
+
+## Скриншоты
+
+![Экран входа SDDM](preview.png)
+
+*Экран входа SDDM: консоль входа по центру, живые панели `PROCESS SNAPSHOT / TOP CPU`
+слева и `SYSTEM TELEMETRY / LIVE` справа — поверх того же Matrix-дождя валпапера.*
+
+![Сплеш KSplash «Command core»](splash-package/contents/previews/splash.png)
+
+*Сплеш Plasma (KSplash): та же сцена дождя и те же живые панели, композиция
+«Command core» по центру.*
 
 ## Быстрый старт
 
