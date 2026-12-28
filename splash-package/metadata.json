@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Id": "org.local.hackermatrix",
+        "Name": "Hacker Matrix",
+        "Description": "Parrot splash combined with Hacker Matrix command core",
+        "Authors": [
+            {
+                "Name": "local"
+            }
+        ],
+        "Icon": "preferences-desktop-theme-global",
+        "License": "GPL-3.0+",
+        "Version": "1.0"
+    },
+    "KPackageStructure": "Plasma/LookAndFeel"
+}

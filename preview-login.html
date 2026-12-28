@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Command Core — sign in preview</title>
+  <style>
+    :root {
+      --base: #020604;
+      --surface: #0C1712;
+      --pine: #1C3A2B;
+      --sage: #8AA897;
+      --phosphor: #6CF2A8;
+      --rain: #3BD98A;
+      --amber: #E7A85B;
+      --ink: #E6F5EC;
+      --display: "Inter Display", Inter, "Noto Sans", sans-serif;
+      --ui: Inter, "Noto Sans", sans-serif;
+      --mono: Hack, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--base); color: var(--ink); font-family: var(--ui);
+    }
+    #wallpaper {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      border: 0; pointer-events: none;
+    }
+    .console {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(340px, 38vw); opacity: 0; transition: opacity .52s cubic-bezier(.2,.8,.2,1);
+    }
+    .console.shown { opacity: 1; }
+    .bare { text-shadow: 0 0 2px var(--base), 0 0 6px var(--base); }
+    .host {
+      display: flex; align-items: center; gap: 8px; height: 20px;
+      font: 12px var(--mono); letter-spacing: .6px; color: var(--sage);
+    }
+    .host .spacer { flex: 1; }
+    .host .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--phosphor); transition: background .22s; }
+    .host .state { font: 12px var(--ui); letter-spacing: 0; }
+    .clock {
+      margin-top: 20px; font-family: var(--display); font-weight: 300;
+      font-size: 60px; line-height: 68px; letter-spacing: -2px;
+      font-variant-numeric: tabular-nums; color: var(--ink);
+    }
+    .date { font-size: 14px; line-height: 22px; color: var(--sage); }
+    .rule { height: 1px; background: var(--pine); margin: 20px 0; }
+    h1 {
+      margin: 0; font-family: var(--display); font-weight: 500;
+      font-size: 24px; line-height: 32px; letter-spacing: -.3px; color: var(--ink);
+    }
+    .helper {
+      display: flex; align-items: center; gap: 10px; margin-top: 2px;
+      min-height: 22px; font-size: 13px; line-height: 1.35; color: var(--sage);
+    }
+    .helper .marker { display: none; width: 3px; height: 18px; background: var(--amber); flex: none; }
+    .label {
+      font-size: 12px; font-weight: 500; line-height: 18px; color: var(--sage);
+      margin: 18px 0 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .label button {
+      border: 0; background: none; padding: 0; font: 12px var(--ui);
+      color: var(--sage); cursor: pointer; text-shadow: inherit;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      height: 36px; min-width: 88px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--pine); border-radius: 4px; background: var(--surface);
+      color: var(--sage); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .16s;
+    }
+    .chip.sel { background: #11271C; border-color: var(--rain); color: var(--ink); }
+    input {
+      width: 100%; height: 44px; padding: 0 16px; font: 15px var(--ui);
+      color: var(--ink); background: var(--surface); border: 1px solid var(--pine);
+      border-radius: 4px; outline: none; transition: border-color .18s;
+    }
+    input:focus { border-color: var(--phosphor); border-width: 1.5px; }
+    .session {
+      width: 100%; height: 40px; padding: 0 16px; display: flex; align-items: center;
+      justify-content: space-between; background: var(--surface);
+      border: 1px solid var(--pine); border-radius: 4px;
+      font-size: 14px; color: var(--ink); cursor: pointer;
+    }
+    .session .chev { color: var(--sage); font-size: 16px; }
+    .cta {
+      margin-top: 20px; width: 100%; height: 46px; border: 0; border-radius: 4px;
+      background: var(--phosphor); color: #06120C; cursor: pointer;
+      font-family: var(--display); font-weight: 600; font-size: 15px; transition: background .16s;
+    }
+    .cta:hover { background: #8AF7BC; }
+    .power { margin-top: 14px; display: flex; align-items: center; height: 20px; }
+    .power button {
+      border: 0; background: none; padding: 0 16px 0 16px; font: 13px var(--ui);
+      color: var(--sage); cursor: pointer; text-shadow: 0 0 2px var(--base), 0 0 6px var(--base);
+    }
+    .power button:first-child { padding-left: 0; width: 78px; text-align: left; }
+    .power button:nth-of-type(2) { width: 92px; text-align: left; }
+    .power button:nth-of-type(3) { width: 106px; text-align: left; }
+    .power span { width: 1px; height: 12px; background: var(--pine); }
+    .failed .dot { background: var(--amber); }
+    .failed .helper { color: var(--amber); }
+    .failed .helper .marker { display: block; }
+    .failed input { border-color: var(--amber); }
+  </style>
+</head>
+<body>
+  <iframe id="wallpaper" src="wallpaper.html"></iframe>
+
+  <div class="console" id="console">
+    <div class="host bare"><span>command-core</span><span class="spacer"></span><i class="dot"></i><span class="state" id="hostState">ready</span></div>
+    <div class="clock bare" id="clock">--:--</div>
+    <div class="date bare" id="date"></div>
+    <div class="rule"></div>
+    <h1 class="bare">Sign in</h1>
+    <div class="helper bare" id="helper"><span class="marker"></span><span id="helperText">Enter your password to unlock this workstation.</span></div>
+
+    <div class="label bare">Account</div>
+    <div class="chips" id="chips">
+      <div class="chip sel" data-user="unknown">unknown</div>
+    </div>
+    <div class="label bare">Password<button id="toggle" type="button">Show</button></div>
+    <input id="pass" type="password" placeholder="" autocomplete="off" />
+    <div class="label bare">Session</div>
+    <div class="session" id="sess"><span id="sessName">Plasma (Wayland)</span><span class="chev">⌄</span></div>
+    <button class="cta" id="auth" type="button">Sign in</button>
+    <div class="power"><button type="button">Suspend</button><span></span><button type="button">Restart</button><span></span><button type="button">Power off</button></div>
+  </div>
+
+  <script>
+    const sessions = ['Plasma (Wayland)', 'Plasma (X11)', 'GNOME', 'Console'];
+    let si = 0;
+    document.getElementById('sess').onclick = () => {
+      si = (si + 1) % sessions.length;
+      document.getElementById('sessName').textContent = sessions[si];
+    };
+    const pass = document.getElementById('pass');
+    const toggle = document.getElementById('toggle');
+    toggle.onclick = () => {
+      const hidden = pass.type === 'password';
+      pass.type = hidden ? 'text' : 'password';
+      toggle.textContent = hidden ? 'Hide' : 'Show';
+      pass.focus();
+    };
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.onclick = () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+        chip.classList.add('sel');
+        clearError();
+        pass.focus();
+      };
+    });
+    function clearError() {
+      document.getElementById('console').classList.remove('failed');
+      document.getElementById('helperText').textContent = 'Enter your password to unlock this workstation.';
+      document.getElementById('hostState').textContent = 'ready';
+    }
+    pass.addEventListener('input', clearError);
+    pass.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); if (e.key === 'Escape') pass.value = ''; });
+    let dotsTimer = null;
+    function attempt() {
+      const c = document.getElementById('console');
+      if (c.classList.contains('verifying')) return;
+      c.classList.remove('failed');
+      c.classList.add('verifying');
+      document.getElementById('hostState').textContent = 'verifying';
+      let dots = 0;
+      const btn = document.getElementById('auth');
+      btn.textContent = 'Signing in';
+      dotsTimer = setInterval(() => {
+        dots = (dots + 1) % 4;
+        btn.textContent = 'Signing in' + '.'.repeat(dots);
+      }, 380);
+      setTimeout(() => {
+        clearInterval(dotsTimer);
+        c.classList.remove('verifying');
+        c.classList.add('failed');
+        document.getElementById('helperText').textContent = 'Password not recognised. Try again.';
+        document.getElementById('hostState').textContent = 'denied';
+        btn.textContent = 'Sign in';
+        pass.value = '';
+        pass.focus();
+      }, 1200);
+    }
+    document.getElementById('auth').onclick = attempt;
+    function tick() {
+      const d = new Date();
+      document.getElementById('clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      document.getElementById('date').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toLowerCase();
+    }
+    tick(); setInterval(tick, 1000);
+    requestAnimationFrame(() => {
+      document.getElementById('console').classList.add('shown');
+      pass.focus();
+    });
+  </script>
+</body>
+</html>

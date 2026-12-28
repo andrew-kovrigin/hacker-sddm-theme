@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hacker Matrix Wallpaper — exact scene</title>
+  <style>
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #020604;
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <script src="wallpaper.js"></script>
+  <script>
+    // Browser preview of the exact QML wallpaper scene (wallpaper.js is shared verbatim).
+    // The real QML hosts feed panels from code/procs.sh and code/sysinfo.sh via DataSource;
+    // here we render matching-format sample telemetry and a ticking clock.
+    (function () {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0;
+      let state = null;
+
+      function sampleProc() {
+        return [
+          '    PID %CPU COMMAND',
+          '   1548 91.5 plasmashell',
+          '   2107 15.5 kwin_wayland',
+          '   1373 12.3 Xorg',
+          '   2125  8.4 pipewire',
+          '    942  3.1 NetworkManager',
+          '   2601  1.9 konsole'
+        ];
+      }
+      function sampleSys() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return [
+          'HOST: command-core',
+          'USER: unknown',
+          'TIME: ' + hh + ':' + mm + ':' + ss,
+          'UPTIME: 3 hours, 14 minutes',
+          'LOAD: 0.84 0.62 0.51',
+          'MEM: 4210M/15920M',
+          'TASKS: 284',
+          'KERNEL: 6.12.38+parrot1-amd64'
+        ];
+      }
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+        state = Wallpaper.init(W, H);
+        state.procLines = sampleProc();
+        state.sysLines = sampleSys();
+        ctx.fillStyle = '#020604';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      setInterval(function () {
+        state.sysLines = sampleSys();
+      }, 15000);
+
+      setInterval(function () {
+        const now = Date.now();
+        state.t = now;
+        Wallpaper.tick(W, H, state, now);
+        Wallpaper.paint(ctx, W, H, state);
+      }, 33);
+    })();
+  </script>
+</body>
+</html>

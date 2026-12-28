@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Hacker Matrix
+Description=Live animated command-core wallpaper with a matching HUD login screen
+Author=local
+Copyright=(c) 2026
+License=GPLv3+
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Screenshot=preview.png
+Theme-Id=hacker-matrix
+Theme-API=2.0
+QtVersion=6
